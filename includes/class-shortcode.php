@@ -1,18 +1,49 @@
 <?php
+/**
+ * Registers and renders the [letterboxd] shortcode.
+ *
+ * @package Letterboxd_RSS_Widget
+ * @since   1.0.0
+ */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Shortcode output for the Letterboxd movie grid.
+ *
+ * @since 1.0.0
+ */
 class Letterboxd_Shortcode {
-	const OPT_USERNAME = 'letterboxd_default_username';
-	const OPT_COUNT    = 'letterboxd_default_count';
 
+	/** @var string Option name for the default Letterboxd username. */
+	const OPT_USERNAME = 'letterboxd_default_username';
+
+	/** @var string Option name for the default movie count. */
+	const OPT_COUNT = 'letterboxd_default_count';
+
+	/**
+	 * Registers plugin shortcodes.
+	 *
+	 * @since 1.0.0
+	 * @return void
+	 */
 	public static function register() {
 		add_shortcode( 'letterboxd', array( __CLASS__, 'render' ) );
 	}
 
 	/**
-	 * @param array<string, mixed> $atts
+	 * Renders the [letterboxd] shortcode.
+	 *
+	 * Supported attributes:
+	 * - username: Letterboxd username.
+	 * - count: number of movies to display (1-50).
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array<string, mixed> $atts Shortcode attributes.
+	 * @return string
 	 */
 	public static function render( $atts ) {
 		$atts = shortcode_atts(
@@ -35,15 +66,14 @@ class Letterboxd_Shortcode {
 		}
 
 		$username = sanitize_text_field( $username );
-		$count = absint( $count );
-		if ( $count < 1 ) {
+		$count    = absint( $count );
+		if ( $count < LETTERBOXD_RSS_WIDGET_MIN_COUNT ) {
 			$count = 10;
 		}
-		if ( $count > 50 ) {
-			$count = 50;
+		if ( $count > LETTERBOXD_RSS_WIDGET_MAX_COUNT ) {
+			$count = LETTERBOXD_RSS_WIDGET_MAX_COUNT;
 		}
 
-		// Enqueue styles only when shortcode is used.
 		if ( ! wp_style_is( 'letterboxd-rss-widget', 'enqueued' ) ) {
 			wp_enqueue_style(
 				'letterboxd-rss-widget',
@@ -54,17 +84,17 @@ class Letterboxd_Shortcode {
 		}
 
 		if ( $username === '' || ! preg_match( '/^[a-zA-Z0-9_-]+$/', $username ) ) {
-			return '<div class="letterboxd-error">Imposta un username Letterboxd valido.</div>';
+			return '<div class="letterboxd-error">' . esc_html__( 'Imposta un username Letterboxd valido.', 'letterboxd-rss-widget' ) . '</div>';
 		}
 
 		$movies = Letterboxd_Feed::get_movies( $username, $count );
 		if ( empty( $movies ) ) {
-			return '<div class="letterboxd-error">Feed non disponibile.</div>';
+			return '<div class="letterboxd-error">' . esc_html__( 'Feed non disponibile.', 'letterboxd-rss-widget' ) . '</div>';
 		}
 
 		ob_start();
 		?>
-		<div class="letterboxd-grid" aria-label="Letterboxd latest movies">
+		<div class="letterboxd-grid" aria-label="<?php echo esc_attr__( 'Ultimi film da Letterboxd', 'letterboxd-rss-widget' ); ?>">
 			<?php foreach ( $movies as $movie ) : ?>
 				<?php
 				$title  = isset( $movie['title'] ) ? (string) $movie['title'] : '';
@@ -111,17 +141,36 @@ class Letterboxd_Shortcode {
 		return (string) ob_get_clean();
 	}
 
+	/**
+	 * Builds an accessible rating label.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param float $rating Numeric rating.
+	 * @return string
+	 */
 	private static function render_rating_aria( $rating ) {
 		$rating = max( 0, min( 5, (float) $rating ) );
-		return number_format( $rating, 1 ) . ' su 5 stelle';
+		return sprintf(
+			/* translators: %s: star rating out of 5, e.g. 3.5 */
+			__( '%s su 5 stelle', 'letterboxd-rss-widget' ),
+			number_format( $rating, 1 )
+		);
 	}
 
+	/**
+	 * Converts a numeric rating into star characters.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param float $rating Numeric rating from 0.5 to 5.0.
+	 * @return string
+	 */
 	private static function render_stars( $rating ) {
 		if ( $rating <= 0 ) {
 			return '';
 		}
 
-		// Convert to half-step units (Letterboxd is 0.5 increments).
 		$half_steps = (int) round( (float) $rating * 2 );
 		if ( $half_steps < 0 ) {
 			$half_steps = 0;
@@ -147,4 +196,3 @@ class Letterboxd_Shortcode {
 		return $out;
 	}
 }
-

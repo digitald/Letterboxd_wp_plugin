@@ -12,11 +12,24 @@ Per ogni film visualizza:
 
 Il plugin non richiede API key né configurazioni complesse: usa solo il feed RSS del profilo Letterboxd.
 
-## Requisiti
+## Requisiti e compatibilità
 
-- WordPress 5.8 o superiore
-- PHP 7.4 o superiore
-- Profilo Letterboxd pubblico con feed RSS attivo
+| Requisito | Versione minima |
+|-----------|-----------------|
+| WordPress | 5.8 |
+| PHP | 7.4 |
+| Testato fino a | WordPress 6.8 |
+
+Inoltre serve un **profilo Letterboxd pubblico** con feed RSS attivo.
+
+## Limiti
+
+| Limite | Valore |
+|--------|--------|
+| Film per shortcode | 1–50 |
+| Cache feed RSS | 1 ora |
+| API esterne | solo feed pubblico `letterboxd.com` |
+| Database custom | nessuno (solo opzioni WP e transient) |
 
 Il feed RSS di un utente è disponibile all’indirizzo:
 
@@ -196,14 +209,15 @@ Assicurati di usare l’ultima versione del plugin: i campi custom del feed RSS 
 
 ## Changelog
 
-### 0.1.0
+### 1.0.0
 
-- Prima release
-- Shortcode `[letterboxd]`
-- Impostazioni admin per username e numero film
-- Cache transient (1 ora)
-- Supporto widget tramite shortcode
-- Griglia responsive con poster, titolo, anno e stelline
+- Prima release stabile
+- Header e documentazione in stile WordPress.org
+- Shortcode `[letterboxd]` per pagine e widget
+- Impostazioni admin con help inline
+- Cache transient del feed (1 ora)
+- Requisiti minimi: WordPress 5.8+ e PHP 7.4+
+- Script `uninstall.php` per pulizia opzioni e cache
 
 ## Licenza
 
