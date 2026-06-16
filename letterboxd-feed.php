@@ -99,6 +99,9 @@ class Letterboxd_Admin {
 			return;
 		}
 
+		$username = (string) get_option( self::OPT_USERNAME, '' );
+		$count    = (int) get_option( self::OPT_COUNT, 10 );
+
 		?>
 		<div class="wrap">
 			<h1>Letterboxd RSS Widget</h1>
@@ -109,6 +112,56 @@ class Letterboxd_Admin {
 				submit_button();
 				?>
 			</form>
+			<?php self::render_help( $username, $count ); ?>
+		</div>
+		<?php
+	}
+
+	private static function render_help( $username, $count ) {
+		$shortcode_default = '[letterboxd]';
+		$shortcode_count   = '[letterboxd count="' . max( 1, min( 50, $count ) ) . '"]';
+		$shortcode_full    = $username !== ''
+			? '[letterboxd username="' . $username . '" count="' . max( 1, min( 50, $count ) ) . '"]'
+			: '[letterboxd username="yourusername" count="6"]';
+
+		?>
+		<div class="card" style="max-width: 720px; margin-top: 20px; padding: 16px 20px;">
+			<h2 style="margin-top: 0;">Come usarlo</h2>
+			<p>Inserisci uno shortcode in una pagina, un articolo o un widget per mostrare i tuoi ultimi film da Letterboxd.</p>
+
+			<h3>Shortcode</h3>
+			<p>Usa i valori salvati sopra:</p>
+			<p><code><?php echo esc_html( $shortcode_default ); ?></code></p>
+
+			<p>Sovrascrivi solo il numero di film:</p>
+			<p><code><?php echo esc_html( $shortcode_count ); ?></code></p>
+
+			<p>Sovrascrivi username e numero film:</p>
+			<p><code><?php echo esc_html( $shortcode_full ); ?></code></p>
+
+			<h3>Widget (sidebar / footer)</h3>
+			<ol>
+				<li>Vai in <strong>Aspetto → Widget</strong> (o <strong>Personalizza → Widget</strong>).</li>
+				<li>Aggiungi un blocco <strong>Shortcode</strong>.</li>
+				<li>Incolla ad esempio <code><?php echo esc_html( $shortcode_default ); ?></code>.</li>
+				<li>Salva.</li>
+			</ol>
+			<p>Nei temi con widget classici puoi usare anche un widget <strong>Testo</strong> o <strong>HTML personalizzato</strong>.</p>
+
+			<h3>Feed RSS</h3>
+			<?php if ( $username !== '' ) : ?>
+				<p>Il plugin legge il feed pubblico:</p>
+				<p>
+					<a href="<?php echo esc_url( 'https://letterboxd.com/' . rawurlencode( $username ) . '/rss/' ); ?>" target="_blank" rel="noopener noreferrer">
+						<?php echo esc_html( 'https://letterboxd.com/' . $username . '/rss/' ); ?>
+					</a>
+				</p>
+			<?php else : ?>
+				<p>Dopo aver salvato l'username, il feed sarà disponibile su:</p>
+				<p><code>https://letterboxd.com/yourusername/rss/</code></p>
+			<?php endif; ?>
+
+			<p><em>Suggerimento: i dati vengono messi in cache per 1 ora per ridurre le richieste a Letterboxd.</em></p>
 		</div>
 		<?php
 	}
