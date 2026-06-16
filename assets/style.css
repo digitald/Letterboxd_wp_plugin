@@ -1,0 +1,52 @@
+.letterboxd-grid{
+	display:grid;
+	grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+	gap:12px;
+}
+
+.letterboxd-item{
+	background:transparent;
+}
+
+.letterboxd-poster-link{
+	text-decoration:none;
+	display:block;
+}
+
+.letterboxd-poster{
+	display:block;
+	max-width:100%;
+	height:auto;
+	border-radius:8px;
+}
+
+.letterboxd-title{
+	margin:8px 0 0;
+	font-size:0.98rem;
+	line-height:1.2;
+}
+
+.letterboxd-title a{
+	text-decoration:none;
+}
+
+.letterboxd-year{
+	font-weight:400;
+	opacity:0.85;
+	margin-left:4px;
+}
+
+.letterboxd-rating{
+	margin-top:6px;
+	font-size:1rem;
+	color:#d4a017;
+	letter-spacing:0.5px;
+}
+
+.letterboxd-error{
+	padding:10px 12px;
+	background:#fff3cd;
+	border:1px solid #ffeeba;
+	border-radius:6px;
+}
+
